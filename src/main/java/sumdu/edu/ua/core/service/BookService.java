@@ -1,6 +1,7 @@
 package sumdu.edu.ua.core.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sumdu.edu.ua.core.domain.Book;
@@ -57,6 +58,7 @@ public class BookService {
 
     /**
      * Adds a new book after validation.
+     * Only ADMIN can add books.
      *
      * @param title the book title
      * @param author the book author
@@ -64,6 +66,7 @@ public class BookService {
      * @return the created book
      * @throws IllegalArgumentException if validation fails
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public Book addBook(String title, String author, int pubYear) {
         validateBookFields(title, author, pubYear);

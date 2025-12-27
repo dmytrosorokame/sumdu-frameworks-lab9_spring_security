@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,7 +77,7 @@
 <body>
     <div th:replace="fragments/header :: header"></div>
     <a th:href="@{/books}" class="back-link">← <span th:text="#{user.comments.back.to.catalog}">Повернутись до каталогу</span></a>
-    <h1><span th:text="#{user.comments.title}">Коментарі користувача</span>: <span th:text="${username}">Username</span></h1>
+    <h1><span th:text="#{user.comments.title}">Коментарі користувача</span>: <span th:text="${email}">Email</span></h1>
 
     <div th:if="${comments == null or comments.isEmpty()}" class="empty-state">
         <p th:text="#{user.comments.empty}">Поки що немає коментарів</p>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -75,7 +76,7 @@
             outline: none;
             border-color: #007bff;
         }
-        button {
+        button:not(.logout-btn) {
             padding: 0.6rem 1.5rem;
             background: #007bff;
             color: white;
@@ -85,10 +86,10 @@
             font-size: 15px;
             font-weight: 500;
         }
-        button:hover {
+        button:not(.logout-btn):hover {
             background: #0056b3;
         }
-        button:active {
+        button:not(.logout-btn):active {
             transform: scale(0.98);
         }
         button.delete-btn {
@@ -204,7 +205,7 @@
                     <a th:href="@{/users/{id}/comments(id=${comment.userId})}" class="comment-author" th:text="${comment.author}">Author</a>
                     <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2024 12:00</span>
                 </div>
-                <form method="post" th:action="@{/books/{id}(id=${book.id})}" style="display:inline; padding:0; margin:0; background:none; box-shadow:none;">
+                <form sec:authorize="hasRole('ADMIN')" method="post" th:action="@{/books/{id}(id=${book.id})}" style="display:inline; padding:0; margin:0; background:none; box-shadow:none;">
                     <input type="hidden" name="commentId" th:value="${comment.id}">
                     <input type="hidden" name="_method" value="delete">
                     <button type="submit" class="delete-btn" th:text="#{comments.delete}">Видалити</button>
@@ -217,13 +218,7 @@
     <h2>✍️ <span th:text="#{comments.add.title}">Додати коментар</span></h2>
     <form method="post" th:action="@{/books/{id}(id=${book.id})}">
         <div class="form-group">
-            <label for="author" th:text="#{comments.form.author.label}">Ваше ім'я:</label>
-            <input type="text" 
-                   id="author" 
-                   name="author" 
-                   th:placeholder="#{comments.form.author.placeholder}"
-                   required 
-                   maxlength="64">
+            <label><span th:text="#{comments.form.commenting.as}">Ви коментуєте як</span>: <strong sec:authentication="name">User</strong></label>
         </div>
         <div class="form-group">
             <label for="text" th:text="#{comments.form.text.label}">Коментар:</label>

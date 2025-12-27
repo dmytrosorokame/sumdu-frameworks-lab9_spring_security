@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,7 +47,7 @@
             outline: none;
             border-color: #007bff;
         }
-        button {
+        button:not(.logout-btn) {
             padding: 0.6rem 1.5rem;
             background: #007bff;
             color: white;
@@ -57,10 +58,10 @@
             font-weight: 500;
             margin-right: 0.5rem;
         }
-        button:hover {
+        button:not(.logout-btn):hover {
             background: #0056b3;
         }
-        button:active {
+        button:not(.logout-btn):active {
             transform: scale(0.98);
         }
         .cancel-btn {

@@ -1,6 +1,7 @@
 package sumdu.edu.ua.core.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sumdu.edu.ua.core.domain.Comment;
@@ -60,11 +61,13 @@ public class CommentService {
 
     /**
      * Deletes a comment only if it was created not more than 24 hours ago.
+     * Only ADMIN can delete comments.
      *
      * @param bookId the book ID
      * @param commentId the comment ID
      * @throws IllegalStateException if the comment was not found or is older than 24 hours
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void delete(long bookId, long commentId) {
         Comment comment = repo.findById(bookId, commentId);
@@ -93,7 +96,7 @@ public class CommentService {
                 e.getBook().getId(),
                 e.getUser().getId(),
                 e.getBook().getTitle(),
-                e.getUser().getUsername(),
+                e.getUser().getEmail(),
                 e.getText(),
                 e.getCreatedAt()
             ))

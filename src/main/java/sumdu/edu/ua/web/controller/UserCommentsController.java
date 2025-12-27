@@ -27,7 +27,7 @@ public class UserCommentsController {
             return "redirect:/books";
         }
         model.addAttribute("comments", commentService.getCommentsByUser(id));
-        model.addAttribute("username", user.getUsername());
+        model.addAttribute("email", user.getEmail());
         return "user-comments";
     }
 }

@@ -16,7 +16,7 @@ public interface CommentRepository extends JpaRepository<CommentEntity, Long> {
     List<CommentEntity> findByUserId(Long userId);
 
     @Query("SELECT c FROM CommentEntity c WHERE c.book.id = :bookId " +
-           "AND (:author IS NULL OR :author = '' OR c.user.username LIKE CONCAT('%', :author, '%')) " +
+           "AND (:author IS NULL OR :author = '' OR c.user.email LIKE CONCAT('%', :author, '%')) " +
            "AND (:since IS NULL OR c.createdAt >= :since) " +
            "ORDER BY c.createdAt DESC")
     Page<CommentEntity> findByBookIdAndFilters(@Param("bookId") Long bookId,

@@ -3,9 +3,9 @@ package sumdu.edu.ua.web.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +16,6 @@ import sumdu.edu.ua.core.domain.PageRequest;
 import sumdu.edu.ua.core.port.CommentRepositoryPort;
 import sumdu.edu.ua.core.service.BookService;
 import sumdu.edu.ua.core.service.CommentService;
-import sumdu.edu.ua.web.http.ErrorResponse;
 
 @Controller
 @RequestMapping("/books/{bookId}")
@@ -74,37 +73,34 @@ public class CommentsController {
 
     /**
      * Handles POST /books/{bookId} request for adding comments via web form.
+     * Uses the authenticated user as the comment author.
      */
     @PostMapping
-    public ResponseEntity<?> addComment(
+    public String addComment(
             @PathVariable long bookId,
-            @RequestParam String author,
-            @RequestParam String text) {
+            @RequestParam String text,
+            @AuthenticationPrincipal UserDetails userDetails) {
 
         try {
-            commentService.addComment(bookId, author, text);
+            String email = userDetails.getUsername(); // Spring Security returns email as username
+            commentService.addComment(bookId, email, text);
+            log.info("Comment added by user '{}' to book {}", email, bookId);
         } catch (IllegalArgumentException e) {
             log.warn("Bad request: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Bad Request",
-                            e.getMessage(), "/books/" + bookId));
         } catch (Exception e) {
             log.error("Cannot save comment", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                            "Internal Server Error", "Cannot save comment", "/books/" + bookId));
         }
 
-        return ResponseEntity.status(HttpStatus.FOUND)
-                .header("Location", "/books/" + bookId)
-                .build();
+        return "redirect:/books/" + bookId;
     }
 
     /**
      * Handles POST /books/{bookId} with _method=delete for deleting comments via web form.
+     * Only ADMIN can delete comments.
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping(params = "_method=delete")
-    public ResponseEntity<?> deleteComment(
+    public String deleteComment(
             @PathVariable long bookId,
             @RequestParam long commentId) {
 
@@ -112,18 +108,10 @@ public class CommentsController {
             commentService.delete(bookId, commentId);
         } catch (IllegalStateException e) {
             log.warn("Cannot delete comment due to business rule: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(new ErrorResponse(HttpStatus.CONFLICT.value(), "Conflict",
-                            e.getMessage(), "/books/" + bookId));
         } catch (Exception e) {
             log.error("Cannot delete comment", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                            "Internal Server Error", "Cannot delete comment", "/books/" + bookId));
         }
 
-        return ResponseEntity.status(HttpStatus.FOUND)
-                .header("Location", "/books/" + bookId)
-                .build();
+        return "redirect:/books/" + bookId;
     }
 }

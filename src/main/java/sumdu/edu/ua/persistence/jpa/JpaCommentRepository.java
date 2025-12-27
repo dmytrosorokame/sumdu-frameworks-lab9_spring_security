@@ -42,9 +42,12 @@ public class JpaCommentRepository implements CommentRepositoryPort {
         BookEntity book = bookRepository.findById(bookId)
             .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
         
-        UserEntity user = userRepository.findByUsername(author)
+        UserEntity user = userRepository.findByEmail(author)
             .orElseGet(() -> {
+                // Create a temporary user with email as identifier
+                // Note: This creates an unconfirmed user - in production you might want to handle this differently
                 UserEntity newUser = new UserEntity(author, "default", "USER");
+                newUser.setEnabled(true); // Enable for comments to work
                 return userRepository.save(newUser);
             });
 
@@ -97,7 +100,7 @@ public class JpaCommentRepository implements CommentRepositoryPort {
             entity.getBook().getId(),
             entity.getUser().getId(),
             entity.getBook().getTitle(),
-            entity.getUser().getUsername(),
+            entity.getUser().getEmail(),
             entity.getText(),
             entity.getCreatedAt()
         );

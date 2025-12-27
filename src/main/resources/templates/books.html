@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -153,7 +154,7 @@
                 <option value="author" th:selected="${sort == 'author'}">By author</option>
                 <option value="pub_year" th:selected="${sort == 'pub_year'}">By publication year</option>
             </select>
-            <span>Size:</span>
+            <span th:text="#{books.size}">Size:</span>
             <select name="size">
                 <option value="5" th:selected="${size == 5}">5</option>
                 <option value="10" th:selected="${size == 10}">10</option>
@@ -186,7 +187,7 @@
 
     <div th:unless="${books != null and !books.isEmpty()}" class="empty-state">
         <p th:text="#{books.empty}">Книг поки немає.</p>
-        <a href="/books/add" class="add-book-btn" th:text="#{books.add.new}">Додати книгу</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/books/add" class="add-book-btn" th:text="#{books.add.new}">Додати книгу</a>
     </div>
 </body>
 </html>

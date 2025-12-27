@@ -1,6 +1,7 @@
 package sumdu.edu.ua.web.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,20 +14,28 @@ import sumdu.edu.ua.core.domain.Page;
 import sumdu.edu.ua.core.domain.PageRequest;
 import sumdu.edu.ua.core.port.CatalogRepositoryPort;
 import sumdu.edu.ua.core.service.BookService;
-import sumdu.edu.ua.web.service.MailService;
+import sumdu.edu.ua.core.service.EmailService;
 
 @Controller
 public class BooksController {
 
     private final CatalogRepositoryPort bookRepo;
     private final BookService bookService;
-    private final MailService mailService;
+    private final EmailService emailService;
 
     @Autowired
-    public BooksController(CatalogRepositoryPort bookRepo, BookService bookService, MailService mailService) {
+    public BooksController(CatalogRepositoryPort bookRepo, BookService bookService, EmailService emailService) {
         this.bookRepo = bookRepo;
         this.bookService = bookService;
-        this.mailService = mailService;
+        this.emailService = emailService;
+    }
+
+    /**
+     * Redirects root and /index to /books.
+     */
+    @GetMapping({"/", "/index"})
+    public String redirectToBooks() {
+        return "redirect:/books";
     }
 
     /**
@@ -65,7 +74,9 @@ public class BooksController {
 
     /**
      * Handles GET /books/add request and returns form view.
+     * Only ADMIN can add books.
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/books/add")
     public String showAddBookForm(Model model) {
         model.addAttribute("book", new Book());
@@ -74,7 +85,9 @@ public class BooksController {
 
     /**
      * Handles POST /books/add request and creates a new book.
+     * Only ADMIN can add books.
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/books/add")
     public String addBook(@ModelAttribute Book book, RedirectAttributes redirectAttributes) {
         try {
@@ -84,7 +97,7 @@ public class BooksController {
                     book.getPubYear()
             );
             try {
-                mailService.sendNewBookEmail(saved);
+                emailService.sendNewBookEmail(saved);
             } catch (Exception e) {
                 redirectAttributes.addFlashAttribute("emailError", "Failed to send notification email, but book was added successfully");
             }
